@@ -6,8 +6,8 @@ import {
   ArrowRight, ArrowUpRight, MoveHorizontal, Check, Menu, X, Crown, MapPin, Mail, Star, Quote as QuoteIcon,
 } from 'lucide-react'
 
-const PHONE = '(312) 375-0499'
-const TEL = 'tel:+13123750499'
+const PHONE = '(469) 573-1612'
+const TEL = 'tel:+14695731612'
 const links = [
   ['Services', '#services'], ['Results', '#results'], ['About Us', '#about'],
   ['Pricing', '#quote'], ['Service Areas', '#areas'], ['Contact', '#contact'],
@@ -539,13 +539,13 @@ function Footer() {
         </div>
         <div id="areas">
           <h4 className="mb-5 text-[11px] font-bold tracking-[0.3em] text-gold uppercase">Service Areas</h4>
-          <ul className="space-y-3 text-sm text-silver">{['Chicago', 'Evanston', 'Oak Park', 'Naperville', 'Surrounding suburbs'].map((a) => <li key={a} className="flex items-center gap-2"><MapPin size={13} className="text-gold" />{a}</li>)}</ul>
+          <ul className="space-y-3 text-sm text-silver">{['Dallas', 'Allen', 'Richardson', 'Plano', 'McKinney'].map((a) => <li key={a} className="flex items-center gap-2"><MapPin size={13} className="text-gold" />{a}</li>)}</ul>
         </div>
         <div>
           <h4 className="mb-5 text-[11px] font-bold tracking-[0.3em] text-gold uppercase">Contact</h4>
           <ul className="space-y-3 text-sm text-silver">
             <li><a href={TEL} className="flex items-center gap-2 transition hover:text-gold-light"><Phone size={14} className="text-gold" />{PHONE}</a></li>
-            <li className="flex items-center gap-2"><Mail size={14} className="text-gold" />hello@royaltouchcleaning.com</li>
+            <li className="flex items-center gap-2"><Mail size={14} className="text-gold" />info.royaltouchcs@gmail.com</li>
           </ul>
           <GoldButton href="#quote" className="mt-6 !py-3">Book Now</GoldButton>
         </div>
