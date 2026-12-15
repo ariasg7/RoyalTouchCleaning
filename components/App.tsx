@@ -5,6 +5,7 @@ import {
   Phone, ShieldCheck, Sparkles, Leaf, CalendarClock, Home, Building2, KeyRound, Briefcase,
   ArrowRight, ArrowUpRight, MoveHorizontal, Check, Menu, X, Crown, MapPin, Mail, Star, Quote as QuoteIcon,
 } from 'lucide-react'
+import { calculateQuote } from '@/lib/pricing'
 
 const PHONE = '(469) 573-1612'
 const TEL = 'tel:+14695731612'
@@ -442,8 +443,38 @@ function Quote() {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
   const [done, setDone] = useState(false)
-  const input = 'w-full rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 text-white placeholder:text-silver/50 transition focus:border-gold focus:bg-white/[0.07] focus:outline-none'
+
+  const input =
+    'w-full rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 text-white placeholder:text-silver/50 transition focus:border-gold focus:bg-white/[0.07] focus:outline-none'
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (loading) return
+    setLoading(true)
+    setError('')
+
+    try {
+      const res = await fetch('/api/quote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, beds, baths, date, name, phone, email }),
+      })
+      const data = await res.json()
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Could not send quote.')
+      }
+
+      setDone(true)
+    } catch (err: any) {
+      setError(err.message || 'Something went wrong. Please try again or call us.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <section id="quote" className="relative overflow-hidden bg-midnight py-28">
@@ -451,42 +482,97 @@ function Quote() {
       <div className="pointer-events-none absolute -bottom-40 -left-40 h-[36rem] w-[36rem] rounded-full bg-blue-600/25 blur-[150px]" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 lg:grid-cols-[0.85fr_1.15fr]">
         <div>
-          <SectionHead n="05" eyebrow="Instant Quote" className="!mb-8" title={<>Book your <span className="text-gold-gradient italic">royal clean</span></>} />
+          <SectionHead
+            n="05"
+            eyebrow="Instant Quote"
+            className="!mb-8"
+            title={
+              <>
+                Book your <span className="text-gold-gradient italic">royal clean</span>
+              </>
+            }
+          />
           <Reveal>
-            <p className="max-w-md text-lg leading-relaxed text-silver">Three quick steps and we will get back to you with a tailored quote. Prefer to talk? We pick up.</p>
-            <a href={TEL} className="mt-8 inline-flex items-center gap-4 rounded-full border border-gold/40 py-2 pr-7 pl-2 transition hover:bg-gold/10">
-              <span className="bg-gold-gradient flex h-12 w-12 items-center justify-center rounded-full text-midnight"><Phone size={20} /></span>
-              <span><span className="block text-[11px] tracking-widest text-silver uppercase">Call us</span><span className="font-serif text-2xl font-semibold">{PHONE}</span></span>
+            <p className="max-w-md text-lg leading-relaxed text-silver">
+              Three quick steps and we will send a tailored quote straight to your inbox. Prefer to talk? We pick up.
+            </p>
+            <a
+              href={TEL}
+              className="mt-8 inline-flex items-center gap-4 rounded-full border border-gold/40 py-2 pr-7 pl-2 transition hover:bg-gold/10"
+            >
+              <span className="bg-gold-gradient flex h-12 w-12 items-center justify-center rounded-full text-midnight">
+                <Phone size={20} />
+              </span>
+              <span>
+                <span className="block text-[11px] tracking-widest text-silver uppercase">Call us</span>
+                <span className="font-serif text-2xl font-semibold">{PHONE}</span>
+              </span>
             </a>
           </Reveal>
         </div>
+
         <Reveal d={150}>
           <div className="rounded-[2rem] border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-6 shadow-[0_40px_100px_-30px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:p-10">
             {done ? (
               <div className="py-12 text-center">
-                <span className="bg-gold-gradient mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full text-midnight"><Check size={36} /></span>
+                <span className="bg-gold-gradient mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full text-midnight">
+                  <Check size={36} />
+                </span>
                 <h3 className="font-serif text-4xl font-semibold">Thank you, {name || 'valued guest'}</h3>
-                <p className="mt-3 text-silver">We received your request for a {type.toLowerCase()} cleaning and will contact you shortly with your quote.</p>
+                <p className="mt-3 text-silver">
+                  We sent your {type.toLowerCase()} cleaning quote to <span className="text-white">{email}</span> and will
+                  reach out shortly.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDone(false)
+                    setStep(1)
+                  }}
+                  className="mt-8 rounded-full border border-white/20 px-6 py-2.5 text-xs font-semibold tracking-wider uppercase hover:border-gold"
+                >
+                  Request another quote
+                </button>
               </div>
             ) : (
-              <form onSubmit={(e) => { e.preventDefault(); setDone(true) }}>
+              <form onSubmit={handleSubmit}>
                 <div className="mb-8 flex items-center gap-2">
-                  {[1, 2, 3].map((n) => <div key={n} className={`h-1 flex-1 rounded-full transition-all duration-500 ${n <= step ? 'bg-gold-gradient' : 'bg-white/10'}`} />)}
-                  <span className="ml-3 text-[11px] font-semibold tracking-widest text-gold uppercase">0{step} / 03</span>
+                  {[1, 2, 3].map((n) => (
+                    <div
+                      key={n}
+                      className={`h-1 flex-1 rounded-full transition-all duration-500 ${
+                        n <= step ? 'bg-gold-gradient' : 'bg-white/10'
+                      }`}
+                    />
+                  ))}
+                  <span className="ml-3 text-[11px] font-semibold tracking-widest text-gold uppercase">
+                    0{step} / 03
+                  </span>
                 </div>
+
                 {step === 1 && (
                   <div>
                     <h3 className="mb-6 font-serif text-3xl font-semibold">What are we cleaning?</h3>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                       {types.map(([t, Icon]) => (
-                        <button type="button" key={t} onClick={() => setType(t)}
-                          className={`flex flex-col items-center gap-3 rounded-2xl border px-3 py-7 transition ${type === t ? 'border-gold bg-gold/10 text-gold-light shadow-[0_0_30px_-8px_rgba(212,175,55,0.6)]' : 'border-white/10 text-silver hover:border-gold/50'}`}>
-                          <Icon size={26} strokeWidth={1.5} /><span className="text-sm font-semibold">{t}</span>
+                        <button
+                          type="button"
+                          key={t}
+                          onClick={() => setType(t)}
+                          className={`flex flex-col items-center gap-3 rounded-2xl border px-3 py-7 transition ${
+                            type === t
+                              ? 'border-gold bg-gold/10 text-gold-light shadow-[0_0_30px_-8px_rgba(212,175,55,0.6)]'
+                              : 'border-white/10 text-silver hover:border-gold/50'
+                          }`}
+                        >
+                          <Icon size={26} strokeWidth={1.5} />
+                          <span className="text-sm font-semibold">{t}</span>
                         </button>
                       ))}
                     </div>
                   </div>
                 )}
+
                 {step === 2 && (
                   <div className="space-y-3">
                     <h3 className="mb-6 font-serif text-3xl font-semibold">Size and timing</h3>
@@ -494,26 +580,96 @@ function Quote() {
                     <Stepper label="Bathrooms" value={baths} set={setBaths} min={1} />
                     <label className="block pt-2">
                       <span className="mb-2 block text-sm text-silver">Preferred date</span>
-                      <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={`${input} [color-scheme:dark]`} />
+                      <input
+                        type="date"
+                        required
+                        min={new Date().toISOString().slice(0, 10)}
+                        value={date}
+                        onChange={(e) => setDate(e.target.value)}
+                        className={`${input} [color-scheme:dark]`}
+                      />
                     </label>
                   </div>
                 )}
+
                 {step === 3 && (
                   <div className="space-y-3">
                     <h3 className="mb-6 font-serif text-3xl font-semibold">Where do we send your quote?</h3>
-                    <input required placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} className={input} />
-                    <input required type="tel" placeholder="Phone number" value={phone} onChange={(e) => setPhone(e.target.value)} className={input} />
-                    <input required type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
-                    <p className="rounded-2xl border border-gold/20 bg-gold/5 p-4 text-sm text-gold-light">{type} · {beds} bed · {baths} bath · {date || 'date TBD'}</p>
+                    <input
+                      required
+                      placeholder="Full name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className={input}
+                    />
+                    <input
+                      required
+                      type="tel"
+                      placeholder="Phone number"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className={input}
+                    />
+                    <input
+                      required
+                      type="email"
+                      placeholder="Email address"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className={input}
+                    />
+                    <div className="flex items-center justify-between rounded-2xl border border-gold/25 bg-gold/5 p-4 text-sm">
+                      <span className="text-gold-light">
+                        {type} · {beds} bed · {baths} bath · {date || 'date TBD'}
+                      </span>
+                      <span className="font-serif text-sm font-semibold tracking-wider text-gold uppercase">
+                        Sent via email
+                      </span>
+                    </div>
                   </div>
                 )}
+
+                {error && (
+                  <p className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                    {error}
+                  </p>
+                )}
+
                 <div className="mt-8 flex justify-between gap-4">
-                  {step > 1 ? <button type="button" onClick={() => setStep(step - 1)} className="rounded-full border border-white/20 px-7 py-3.5 text-sm font-semibold hover:border-gold">Back</button> : <span />}
-                  {step < 3 ? (
-                    <button type="button" onClick={() => { if (step === 2 && !date) return setDate(new Date().toISOString().slice(0, 10)); setStep(step + 1) }}
-                      className="bg-gold-gradient inline-flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-bold text-midnight hover:brightness-110">Continue <ArrowRight size={16} /></button>
+                  {step > 1 ? (
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => setStep(step - 1)}
+                      className="rounded-full border border-white/20 px-7 py-3.5 text-sm font-semibold hover:border-gold disabled:opacity-50"
+                    >
+                      Back
+                    </button>
                   ) : (
-                    <button type="submit" className="bg-gold-gradient inline-flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-bold text-midnight hover:brightness-110">Get My Quote</button>
+                    <span />
+                  )}
+
+                  {step < 3 ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (step === 2 && !date) {
+                          setDate(new Date().toISOString().slice(0, 10))
+                        }
+                        setStep(step + 1)
+                      }}
+                      className="bg-gold-gradient inline-flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-bold text-midnight hover:brightness-110"
+                    >
+                      Continue <ArrowRight size={16} />
+                    </button>
+                  ) : (
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="bg-gold-gradient inline-flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-bold text-midnight hover:brightness-110 disabled:opacity-60"
+                    >
+                      {loading ? 'Sending...' : 'Get My Quote'}
+                    </button>
                   )}
                 </div>
               </form>
