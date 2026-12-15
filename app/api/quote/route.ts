@@ -149,7 +149,7 @@ export async function POST(req: Request) {
     const fromAddress = process.env.FROM_EMAIL?.trim() || 'Royal Touch Cleaning <onboarding@resend.dev>'
     const logoUrl =
       process.env.QUOTE_LOGO_URL?.trim() ||
-      'https://raw.githubusercontent.com/ariasg7/RoyalTouchCleaning/refs/heads/main/public/img/RoyalTouchClean_nobg.png'
+      'https://raw.githubusercontent.com/ariasg7/RoyalTouchCleaning/refs/heads/main/public/img/RoyalTouchCleaning_social.png'
 
     const safeName = escapeHtml(name)
     const safePhone = escapeHtml(phone)
