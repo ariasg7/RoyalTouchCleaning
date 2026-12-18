@@ -1,12 +1,12 @@
 export const BASE_PRICES: Record<string, number> = {
-  House: 140,
-  Apartment: 110,
-  Airbnb: 120,
-  Office: 160,
+  House: 150,
+  Apartment: 120,
+  Airbnb: 150,
+  Office: 150,
 }
 
-export const EXTRA_BED_RATE = 20
-export const EXTRA_BATH_RATE = 25
+export const EXTRA_BED_RATE = 30
+export const EXTRA_BATH_RATE = 30
 
 export function calculateQuote(type: string, beds: number, baths: number) {
   const base = BASE_PRICES[type] ?? 130
